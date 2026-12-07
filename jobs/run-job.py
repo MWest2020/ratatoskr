@@ -19,7 +19,14 @@ CLAUDE = os.environ.get("CLAUDE_BIN", "claude")
 RELAY = os.environ["BUZZ_RELAY_URL"]
 MAX_S = 200
 SYSTEM = ("Je bent een boomhuis-agent die een korte, eerlijke digest post in een "
-          "kanaal. Geen hype, geen lange inleiding. Nederlands.")
+          "kanaal. Geen hype, geen lange inleiding. Nederlands. Je hebt geen "
+          "tools: alles wat je weet staat in de context.")
+# A job gets its facts from context_cmd, never from tools. On 2026-12-07 the
+# proposals job, fed a broken context, went looking with Read and the read shell,
+# hit what it may not run, and posted guesses. --tools "" removes the built-in
+# tools, --strict-mcp-config the MCP servers. "--tools" takes a list, so it must
+# be followed by another option, never by the prompt.
+GEEN_TOOLS = ["--tools", "", "--strict-mcp-config"]
 
 
 def antwoord_en_kosten(stdout):
@@ -154,7 +161,7 @@ def main():
     if context:
         prompt += f"\n\nContext:\n{context}"
     try:
-        r = subprocess.run([CLAUDE, "-p", "--output-format", "json",
+        r = subprocess.run([CLAUDE, "-p", *GEEN_TOOLS, "--output-format", "json",
                             "--append-system-prompt", SYSTEM, prompt],
                            capture_output=True, text=True, timeout=MAX_S)
     except subprocess.TimeoutExpired:

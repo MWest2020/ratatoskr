@@ -161,6 +161,23 @@ login), then replaces the secret:
 The old ~8-hour session file (`claude-credentials`) is no longer pushed by
 `orchestrator/dispatch-watch.sh` (2026-10-22). Nothing needs it.
 
+## A recurring job posts guesses, or says its context was empty
+
+A job (`jobs/jobs.yml`) gets everything from its `context_cmd` and runs
+`claude -p` without tools (`--tools "" --strict-mcp-config` in
+`jobs/run-job.py`). If the post says the context was empty, or that it derived
+something "from the name", the `context_cmd` is broken, not Claude. Run it by
+hand from the listener tree; that posts nothing:
+
+    cd ~/ratatoskr-listener
+    python3 -c "import yaml; print(yaml.safe_load(open('jobs/jobs.yml'))['jobs']['proposals']['context_cmd'])" | bash
+
+On 2026-12-07 the proposals job said every proposal.md was empty. Its context
+took the line after `## Why`, which is blank in every proposal. Since then the
+context comes from `jobs/proposals_context.py`, which reads the whole Why and
+leaves out parked or archived repos, empty or withdrawn proposals, and a second
+worktree of the same repository. It says at the top what it left out.
+
 ## Development gotchas
 
 - **Cold start.** The service worker serves the cached shell while the tailnet
