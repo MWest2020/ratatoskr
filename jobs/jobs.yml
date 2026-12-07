@@ -25,18 +25,15 @@ jobs:
     channel: bd75be15-28ad-4243-8d2a-a15ed50826e6
     identity: orchestrator
     prompt: |
-      Vat de OPEN OpenSpec-proposals uit het ecosysteem samen (context = de
-      niet-gearchiveerde proposal.md's). Per proposal: repo, naam, en in één zin
-      waar het over gaat. Groepeer per repo. Kort, Nederlands. Begin met
-      "📋 Open proposals". Geen open proposals? Zeg dat.
+      Vat de OPEN OpenSpec-proposals uit het ecosysteem samen. De context geeft
+      per repo elke open proposal met het begin van zijn Why-sectie; geparkeerde
+      repos en lege of ingetrokken proposals zijn er al uit. Per proposal: naam,
+      en in één zin waar het over gaat, op basis van die Why. Groepeer per repo.
+      Noem de uitgesloten dingen hooguit in één slotzin. Kort, Nederlands. Begin
+      met "📋 Open proposals". Geen open proposals? Zeg dat.
+    # Parsing, exclusions and the reasons live in the script (with tests).
     context_cmd: |
-      for p in /home/agent/*/openspec/changes/*/proposal.md; do
-        [ -f "$p" ] || continue
-        repo=$(echo "$p" | sed 's#/home/agent/##; s#/openspec/.*##')
-        ch=$(basename "$(dirname "$p")")
-        why=$(grep -A1 -m1 '## Why' "$p" | tail -1 | cut -c1-90)
-        echo "[$repo] $ch — $why"
-      done 2>/dev/null | head -50
+      python3 jobs/proposals_context.py /home/agent
 
   technical_debt:
     channel: bd75be15-28ad-4243-8d2a-a15ed50826e6

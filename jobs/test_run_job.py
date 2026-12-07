@@ -133,6 +133,35 @@ class TestStilleStoring(unittest.TestCase):
         self.assertIn("niet te starten", gemeld.get("reden", ""))
 
 
+class TestGeenTools(unittest.TestCase):
+    def test_claude_krijgt_geen_tools(self):
+        """2026-12-07: de proposals-job ging met tools zoeken die hij niet mocht
+        gebruiken. Een job krijgt alles als context en draait zonder tools. En
+        `--tools` neemt een lijst: de prompt mag er nooit direct achter staan."""
+        import shutil
+        import tempfile
+        d = tempfile.mkdtemp()
+        argv = os.path.join(d, "argv")
+        nep = os.path.join(d, "claude")
+        with open(nep, "w") as f:
+            f.write('#!/bin/sh\nprintf "%s\\0" "$@" > ' + argv + '\necho NIETS\n')
+        os.chmod(nep, 0o755)
+        oud_bin, run_job.CLAUDE = run_job.CLAUDE, nep
+        oud_argv, sys.argv = sys.argv, ["run-job.py", "news_from_zettelkast"]
+        os.environ["NSEC_ORCHESTRATOR"] = "nsec-test"
+        try:
+            run_job.main()
+        finally:
+            run_job.CLAUDE, sys.argv = oud_bin, oud_argv
+        with open(argv) as f:
+            args = f.read().split("\0")
+        shutil.rmtree(d)
+        i = args.index("--tools")
+        self.assertEqual(args[i + 1], "")
+        self.assertTrue(args[i + 2].startswith("--"))
+        self.assertIn("--strict-mcp-config", args)
+
+
 class TestBewustStil(unittest.TestCase):
     """A quiet day answers NIETS on purpose; an empty answer stays a failure."""
 

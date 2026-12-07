@@ -15,7 +15,13 @@ systemd user-timers (linger).
 ## Live jobs
 - **news_from_zettelkast** (ma 09:00) — digest uit de zettelkast (journal +
   funding-memo), post als orchestrator.
-- **proposals** (ma 09:15) — open OpenSpec-proposals uit het ecosysteem.
+- **proposals** (ma 09:15) — open OpenSpec-proposals uit het ecosysteem. De
+  context komt uit `proposals_context.py`: per proposal het begin van de
+  Why-sectie, zonder geparkeerde/gearchiveerde repos, lege of ingetrokken
+  proposals en dubbele worktrees van één repo.
+
+Alle jobs draaien `claude -p` zonder tools (`--tools "" --strict-mcp-config`):
+wat een job moet weten, levert zijn `context_cmd`.
 - **technical_debt** (vr 16:00) — architect reflecteert op technische schuld.
 - **zettelkast_dagelijks** (dagelijks 09:00) — wat is er vandaag met Marks
   gedeelde clips gebeurd, wat staat er nog open. Draait ná de capture-run van de
